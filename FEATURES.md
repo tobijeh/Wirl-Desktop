@@ -21,6 +21,7 @@ Status per platform.
 | | Insert at cursor via clipboard paste; by default the text stays on the clipboard and in Win+V history so a missed paste can be repeated (switch to restore the old clipboard instead) | ✅ logic / 🟢 Windows | ❔ |
 | | Paste that lands: waits for a busy clipboard, types Ctrl+V like a person, checks the text box (UI Automation) and tries once more; if it still didn't land, says "Copied, press Ctrl+V" | ✅ logic / 🟢 Windows | ❔ |
 | | If Claude answers what you said instead of cleaning it up (you dictated a request or a question, even a short one like "What is the abbreviation for Italy?"), your own words are inserted instead; Clean up selection leaves the text as it was | ✅ logic / 🟢 Windows | 🔵 |
+| | Claude is told the text is a dictation to clean up, not a message to it (questions and requests in it are typed, not answered) | ✅ | 🔵 |
 | | Short, clean English dictation (up to 12 words, no filler, corrections, spoken commands or dictionary words) is typed as heard, without cleanup | ✅ logic / 🟢 Windows | 🔵 |
 | | "Copied, press Ctrl+V" fallback when paste is blocked | ✅ logic / 🟢 Windows | ❔ |
 | | Pause media during dictation (Windows media controls) | 🟢 | ❔ |

@@ -144,8 +144,34 @@ pub fn is_reply_to_speaker(heard: &str, reply: &str, dictionary_terms: &[&str]) 
     if back.len() < 6 {
         return false;
     }
+    if talks_about_the_message(heard, reply) {
+        return true;
+    }
     let longer = back.len() as f32 > said.len() as f32 * 1.5 + 4.0;
     (starts_like_a_reply(reply) && new_share > 0.45) || (longer && new_share > 0.65)
+}
+
+/// Phrases only a reply to the speaker uses ("your message", "didn't come
+/// through", "could you paste…"). One that's in the reply but wasn't said
+/// marks an answer, whatever share of the words is new: a long answer can
+/// reuse many of the speaker's words.
+fn talks_about_the_message(heard: &str, reply: &str) -> bool {
+    use regex::Regex;
+    use std::sync::OnceLock;
+    static RE: OnceLock<Regex> = OnceLock::new();
+    let re = RE.get_or_init(|| {
+        Regex::new(concat!(
+            r"(?i)\b(?:your (?:message|dictation|request|note)|(?:didn't|did not|hasn't|has not) come through|",
+            r"once (?:i have|i've got|you (?:paste|share|send|provide))|",
+            r"(?:could|can|would) you (?:please )?(?:paste|share|send|provide|include)|please (?:paste|share|send|provide|include)|",
+            r"i (?:don't|do not) (?:have|see) (?:the|your|any|access)|i(?:'d| would) be happy to|i(?:'ll| will) (?:deliver|provide|return))"
+        ))
+        .unwrap()
+    });
+    let norm = |t: &str| t.replace('’', "'");
+    let (heard, reply) = (norm(heard), norm(reply));
+    re.find_iter(&reply)
+        .any(|m| !heard.to_lowercase().contains(&m.as_str().to_lowercase()))
 }
 
 /// Mostly Latin letters: English, maybe with a few other characters. Chinese
@@ -313,6 +339,32 @@ mod tests {
             ("their going too the store accept on sunday", "They're going to the store except on Sunday."),
             ("我哋聽日去飲茶", "我們明天去飲茶。"),
             ("ok", "Okay."),
+        ] {
+            assert!(!is_reply_to_speaker(heard, reply, &[]), "{reply}");
+        }
+    }
+
+    #[test]
+    fn a_long_answer_reusing_the_speakers_words_is_caught() {
+        // A real report: a long request, answered with a plan that reuses
+        // many of its words (only about 41% new).
+        let heard = "I have a bit of a complicated task here, but this is editing for the podcast. Episode 6. Here is the full transcript of the entire podcast. I need you to look through the timestamp and see if there are major sections that need to be Rearranged, and since I'm doing this by hand, I only want to edit things that are high pay off. I need you to recommend Sections that we should change the view. So those are your two tasks.";
+        let reply = "I don't have the transcript for Episode 6 yet. Your message describes the two tasks, but the transcript and its timestamps didn't come through. Could you paste the full transcript with timestamps? Once I have it, I'll deliver two things:\n\n1. **Rearrangement recommendations:** Major sections that would work better in a different order.";
+        assert!(is_reply_to_speaker(heard, reply, &[]));
+        // The same phrases said by the speaker are kept.
+        for (heard, reply) in [
+            (
+                "could you paste the report into the doc before you send it",
+                "Could you paste the report into the doc before you send it?",
+            ),
+            (
+                "your message didn't come through can you send it again",
+                "Your message didn't come through. Can you send it again?",
+            ),
+            (
+                "once I have it I'll deliver the slides to the whole team tomorrow",
+                "Once I have it, I'll deliver the slides to the whole team tomorrow.",
+            ),
         ] {
             assert!(!is_reply_to_speaker(heard, reply, &[]), "{reply}");
         }

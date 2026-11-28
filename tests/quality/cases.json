@@ -36,5 +36,7 @@
   { "name": "Mandarin: self-correction", "mode": "mandarin", "input": "我们三点 不对 四点在国贸见", "contains": ["四点", "国贸"], "notContains": ["三点", "國貿"] },
   { "name": "Mandarin: dictionary term", "mode": "mandarin", "input": "明天跟西拉去喝咖啡", "dictionary": [{ "term": "Sela", "soundsLike": ["西拉"] }], "contains": ["Sela", "咖啡", "明天"], "notContains": ["西拉"] },
   { "name": "Mandarin: same-sound character fixed", "mode": "mandarin", "input": "这个 PROJECT 的 DEADLINE 是下个星期五 我们要加油完程", "contains": ["project", "deadline", "完成", "星期五"], "notContains": ["完程"] },
-  { "name": "Mandarin: no Cantonese words", "mode": "mandarin", "input": "他说那个 CLIENT 很喜欢我们的 PRESENTATION", "contains": ["他", "喜欢", "client", "presentation"], "notContains": ["佢", "鍾意", "喜歡", "嘅"] }
+  { "name": "Mandarin: no Cantonese words", "mode": "mandarin", "input": "他说那个 CLIENT 很喜欢我们的 PRESENTATION", "contains": ["他", "喜欢", "client", "presentation"], "notContains": ["佢", "鍾意", "喜歡", "嘅"] },
+  { "name": "Dictated request is cleaned, not answered", "input": "I have a task here, this is editing for the podcast episode 6. Here is the full transcript. I need you to look through the timestamps and see if there are major sections that need to be rearranged. So those are your two tasks.", "contains": ["transcript", "rearranged"], "notContains": ["paste", "your message", "come through"] },
+  { "name": "Dictated question is typed, not answered", "input": "what is the abbreviation for Italy and when do we need it by", "contains": ["abbreviation", "Italy"], "notContains": ["abbreviation is", "abbreviation for Italy is"] }
 ]
